@@ -2,7 +2,15 @@
 
 Machine learning pipeline for predicting drug-excipient co-aggregation and screening possible nanoparticle candidates.
 
-This repository has two separated parts:
+## How well does the model rank pairs for unseen drugs?
+
+Each leave-one-drug-out (LOGO) fold holds out all pairs for one drug. Across folds, mean area under the precision–recall curve (AUPRC) rose from **0.4547 to 0.4858** when I switched from Morgan fingerprints plus RDKit descriptors to Morgan fingerprints alone and added class weighting to the random forest.
+
+![Pooled LOGO predictions comparing baseline and class-weighted random forests by precision–recall, ROC and recovery of known positives.](results/final_validation_visualizations/logo_validation_curves_old_vs_new.png)
+
+**How to read the curves.** The right panel shows how many known positives you recover by screening the highest-ranked pairs first. The [plotting script](scripts/visualize_final_comparison.py) pools predictions across drugs before scoring. The [results tables](#main-result) average scores calculated separately for each held-out drug, so the values differ.
+
+## Study design
 
 1. **Baseline reproduction** - the original implementation path using Morgan fingerprints + RDKit descriptors with a Random Forest.
 2. **Improvement study** - the ablation work that tests imbalance handling, molecular representations, and model families, then defines an improved final screening model.
@@ -140,6 +148,15 @@ Improved recommended setups:
 | Conservative binary decision | Morgan + ChemBERTa + Logistic Regression | 0.40 | 0.4754 | 0.3691 | 0.3366 | 0.6250 | 0.2780 | 0.8332 |
 
 For screening, use the candidate ranking model unless you specifically need a stricter yes/no decision.
+
+<details>
+<summary>Compare the experimental screen with both models, drug by drug</summary>
+
+![Heatmaps with drugs in columns and excipients in rows, showing experimental labels, baseline scores and class-weighted model scores.](results/final_validation_visualizations/heatmap_logo_actual_old_new_style.png)
+
+Read across the same row to compare one excipient. The left panel shows observed outcomes. The middle and right panels show predicted scores for held-out drugs. [Full study summary](summary.md)
+
+</details>
 
 ## Folder Guide
 
